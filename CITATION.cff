@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+title: TCM Research Handbook — Computational Approaches to Classical Chinese Medicine
+message: >-
+  If you use this handbook, please also cite the companion open preprint
+  series (Zenodo, DOI 10.5281/zenodo.24616266 onwards).
+authors:
+  - family-names: Li
+    given-names: Tak Ho Alex
+    affiliation: Guangdong-Hong Kong-Macao ESG and New Quality Productivity Research Institute, Guangdong Polytechnic Normal University; Hong Kong Baptist University
+    orcid: https://orcid.org/0009-0008-6797-1481
+  - family-names: Liu
+    given-names: Kaijie
+    affiliation: Guangdong-Hong Kong-Macao ESG and New Quality Productivity Research Institute, Guangdong Polytechnic Normal University
+  - family-names: Chen
+    given-names: Hui
+    affiliation: Universiti Tun Abdul Razak, Malaysia
+  - family-names: Wen
+    given-names: Jian
+    affiliation: Zhuhai (Hengqin) Food Safety Research Institute
+  - family-names: Wen
+    given-names: Weicong
+    affiliation: Zhuhai (Hengqin) Food Safety Research Institute
+version: v0.1.0-part1
+date-released: "2026-11-30"
+license: CC-BY-4.0
