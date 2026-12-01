@@ -9,6 +9,16 @@ This handbook is the companion methods volume to our open preprint series
 (12 open-access papers, Zenodo, CC-BY-4.0) and the public benchmark
 **ShiYao-Bench v2** (300 items, rule-engine ground truth, per-item audit logs).
 
+## Authors & Affiliations
+
+*Corresponding: **Tak Ho Alex Li** (alexlihk@qq.com)*
+
+1. **Tak Ho Alex Li** — Guangdong-Hong Kong-Macao ESG and New Quality Productivity Research Institute, Guangdong Polytechnic Normal University; Hong Kong Baptist University. ORCID: [0009-0008-6797-1481](https://orcid.org/0009-0008-6797-1481)
+2. **Kaijie Liu** — Guangdong-Hong Kong-Macao ESG and New Quality Productivity Research Institute, Guangdong Polytechnic Normal University
+3. **Hui Chen** — Universiti Tun Abdul Razak, Malaysia
+4. **Jian Wen** — Zhuhai (Hengqin) Food Safety Research Institute
+5. **Weicong Wen** — Zhuhai (Hengqin) Food Safety Research Institute
+
 ## Status
 
 | Part | Chapters | Status |
@@ -16,9 +26,6 @@ This handbook is the companion methods volume to our open preprint series
 | Part 1 | Outline + Chapters 2–6 (extraction pipeline, quality gates, alias table, scaling) | **Draft released (this repo)** |
 | Part 2–5 | Chapters 7–30 | Drafts complete; staged releases to follow |
 | Proposal | Book proposal (FMH EN) | In repo (`proposal.md`) |
-
-Chapters are working drafts in English. They ship as-is under CC-BY-4.0 —
-the same license as our preprint series.
 
 ## Why open
 
@@ -29,11 +36,12 @@ the same license as our preprint series.
 
 ## Related
 
-- Preprint series: [Zenodo community — DOI 10.5281/zenodo.24616266 onwards](https://doi.org/10.5281/zenodo.24616266)
+- Preprint series: [Zenodo — DOI 10.5281/zenodo.24616266 onwards](https://doi.org/10.5281/zenodo.24616266)
 - Portal: [nfsic.org](https://nfsic.org/) · FMH International Network
 - Benchmark governance: [Benchmark Governance Charter v1.0](https://nfsic.org/benchmark.html)
 
 ## License
 
 Code and text released under [CC-BY-4.0](LICENSE).
-Cite as: Li T.H.A. et al., *TCM Research Handbook* (FMH International Network), installment releases.
+Cite as: Li T.H.A., Liu K., Chen H., Wen J., Wen W., *TCM Research Handbook*
+(FMH International Network), installment releases.
