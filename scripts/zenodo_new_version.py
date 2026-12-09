@@ -27,9 +27,12 @@ def req(method, url, body=None, raw=None, ctype="application/json", timeout=180)
             time.sleep(5 * (attempt + 1)); last = str(exc)
     return None, {"_error": last}
 
-st, latest = req("GET", f"{API}records/{CONCEPT}/versions/latest")
-if st != 200: print("latest fetch failed", st, json.dumps(latest)[:300]); sys.exit(1)
-latest_id = latest["id"]
+import urllib.parse
+q = urllib.parse.quote('conceptrecid:"%s"' % CONCEPT)
+st, hits = req("GET", f"{API}records?q={q}&sort=newest&size=1")
+if st != 200 or not hits.get("hits", {}).get("hits"):
+    print("latest lookup failed", st, json.dumps(hits)[:300]); sys.exit(1)
+latest_id = str(hits["hits"]["hits"][0]["id"])
 print("latest record:", latest_id)
 
 st, nv = req("POST", f"{API}records/{latest_id}/versions")
