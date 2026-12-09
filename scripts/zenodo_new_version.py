@@ -54,13 +54,12 @@ for entry in files.get("entries", []) or []:
 
 fn = "tcm_research_handbook.zip"
 st, reg = req("POST", f"{API}records/{draft_id}/draft/files", body=[{"key": fn}])
-entry = reg[0] if isinstance(reg, list) else reg
-links = entry.get("links", {})
-put_url = links.get("content") or links.get("bucket") or links.get("upload") or links.get("self")
-print("upload target:", put_url)
+# authoritative links live on the listing endpoint (registration response omits some)
+st, files = req("GET", f"{API}records/{draft_id}/draft/files")
+entry = next(e for e in files.get("entries", []) if e.get("key") == fn)
 with open("tcm_research_handbook.zip", "rb") as fh:
     content = fh.read()
-st, _ = req("PUT", put_url, raw=content, ctype="application/octet-stream")
+st, _ = req("PUT", entry["links"]["content"], raw=content, ctype="application/octet-stream")
 st, _ = req("POST", entry["links"]["commit"])
 print("zip uploaded+committed:", st)
 
