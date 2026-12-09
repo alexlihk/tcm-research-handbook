@@ -6,7 +6,7 @@ import datetime, json, os, re, sys, time, urllib.error, urllib.request
 API = "https://zenodo.org/api/"
 TOKEN = os.environ["ZENODO_TOKEN"]
 CONCEPT = os.environ["ZENODO_CONCEPT"]
-TAG = os.environ.get("TAG", "").lstrip("v") or datetime.date.today().strftime("%Y.%m%d")
+TAG = re.sub(r"[^0-9.]", "", os.environ.get("TAG", "")) or datetime.date.today().strftime("%Y.%m%d")
 DRY = os.environ.get("DRY_RUN", "false").lower() == "true"
 
 def req(method, url, body=None, raw=None, ctype="application/json", timeout=180):
@@ -52,9 +52,12 @@ for entry in files.get("entries", []) or []:
 fn = "tcm_research_handbook.zip"
 st, reg = req("POST", f"{API}records/{draft_id}/draft/files", body=[{"key": fn}])
 entry = reg[0] if isinstance(reg, list) else reg
+links = entry.get("links", {})
+put_url = links.get("content") or links.get("bucket") or links.get("upload") or links.get("self")
+print("upload target:", put_url)
 with open("tcm_research_handbook.zip", "rb") as fh:
     content = fh.read()
-st, _ = req("PUT", entry["links"]["content"], raw=content, ctype="application/octet-stream")
+st, _ = req("PUT", put_url, raw=content, ctype="application/octet-stream")
 st, _ = req("POST", entry["links"]["commit"])
 print("zip uploaded+committed:", st)
 
