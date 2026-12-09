@@ -6,7 +6,7 @@ message: >-
 authors:
   - family-names: Li
     given-names: Tak Ho Alex
-    affiliation: Guangdong-Hong Kong-Macao ESG and New Quality Productivity Research Institute, Guangdong Polytechnic Normal University; Hong Kong Baptist University
+    affiliation: Hong Kong Baptist University; Zhuhai (Hengqin) Food Safety Research Institute; Guangdong-Hong Kong-Macao ESG and New Quality Productivity Research Institute, Guangdong Polytechnic Normal University
     orcid: https://orcid.org/0009-0008-6797-1481
   - family-names: Liu
     given-names: Kaijie
@@ -20,6 +20,6 @@ authors:
   - family-names: Wen
     given-names: Weicong
     affiliation: Zhuhai (Hengqin) Food Safety Research Institute
-version: v0.1.0-part1
-date-released: "2026-11-30"
+version: v0.1.0-part2
+date-released: "2026-12-09"
 license: CC-BY-4.0

@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.1.0-part2 (2026-12-09)
+
+- Added: Chapters 7–12 draft (02) — falsification ledger (73 entries), zero-model calibration, statistical hardening.
+- Added: Chapters 13–18 draft (03) — ShiYao-Bench v2 design, three tracks, deployment ladder. Leaderboard sample rows aligned to the public main board (content caliber, 2026-12-03 correction).
+- Added: Chapters 19–24 draft (04) — negative results. Added: Chapters 25–30 draft (05) — toolchain and compliance.
+- Fixed: Chapter 7 registry count aligned to the verifiable ledger (73 entries, v36_claims_ledger).
+- Fixed: center name in README (full English name; NICFS abbreviation retired).
+- Updated: author affiliation order (HKBU; Zhuhai Hengqin FSRI; GDUPT ESG institute) in README and CITATION.cff.
+
+
 ## v0.1.0-part1 (2026-11-30)
 
 - Initial public installment (Part 1).
