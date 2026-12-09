@@ -1,0 +1,70 @@
+#!/usr/bin/env python3
+"""Create a new version of Zenodo concept ZENODO_CONCEPT from the checked-out repo zip.
+Env: ZENODO_TOKEN, ZENODO_CONCEPT, TAG, DRY_RUN (true=upload+cleanup, skip publish)."""
+import datetime, json, os, re, sys, time, urllib.error, urllib.request
+
+API = "https://zenodo.org/api/"
+TOKEN = os.environ["ZENODO_TOKEN"]
+CONCEPT = os.environ["ZENODO_CONCEPT"]
+TAG = os.environ.get("TAG", "").lstrip("v") or datetime.date.today().strftime("%Y.%m%d")
+DRY = os.environ.get("DRY_RUN", "false").lower() == "true"
+
+def req(method, url, body=None, raw=None, ctype="application/json", timeout=180):
+    data = raw if raw is not None else (json.dumps(body).encode() if body is not None else None)
+    r = urllib.request.Request(url, data=data, headers={"Authorization": "Bearer " + TOKEN,
+        "Content-Type": ctype}, method=method)
+    for attempt in range(6):
+        try:
+            with urllib.request.urlopen(r, timeout=timeout) as resp:
+                b = resp.read()
+                return resp.status, (json.loads(b) if b and not raw else {})
+        except urllib.error.HTTPError as e:
+            body_txt = e.read().decode("utf-8", "replace")[:400]
+            if e.code in (409, 429, 500, 502, 503, 504) and attempt < 5:
+                time.sleep(5 * (attempt + 1)); continue
+            return e.code, {"_error": e.code, "_body": body_txt}
+        except Exception as exc:
+            time.sleep(5 * (attempt + 1)); last = str(exc)
+    return None, {"_error": last}
+
+st, latest = req("GET", f"{API}records/{CONCEPT}/versions/latest")
+if st != 200: print("latest fetch failed", st, json.dumps(latest)[:300]); sys.exit(1)
+latest_id = latest["id"]
+print("latest record:", latest_id)
+
+st, nv = req("POST", f"{API}records/{latest_id}/versions")
+if st != 201: print("new-version failed", st, json.dumps(nv)[:300]); sys.exit(1)
+draft_id = nv["id"]
+print("new version draft:", draft_id)
+
+meta = nv.get("metadata", {})
+meta["title"] = re.sub(r"\(v[\d.]+\)\s*$", f"(v{TAG})", meta.get("title", "")) or f"TCM Research Handbook (v{TAG})"
+meta["publication_date"] = datetime.date.today().isoformat()
+meta["dates"] = [{"date": meta["publication_date"], "type": {"id": "issued"}}]
+st, _ = req("PUT", f"{API}records/{draft_id}/draft", body={"metadata": meta})
+print("metadata PUT:", st)
+
+st, files = req("GET", f"{API}records/{draft_id}/draft/files")
+for entry in files.get("entries", []) or []:
+    req("DELETE", entry["links"]["self"])
+    print("removed inherited file:", entry["key"])
+
+fn = "tcm_research_handbook.zip"
+st, reg = req("POST", f"{API}records/{draft_id}/draft/files", body=[{"key": fn}])
+entry = reg[0] if isinstance(reg, list) else reg
+with open("tcm_research_handbook.zip", "rb") as fh:
+    content = fh.read()
+st, _ = req("PUT", entry["links"]["content"], raw=content, ctype="application/octet-stream")
+st, _ = req("POST", entry["links"]["commit"])
+print("zip uploaded+committed:", st)
+
+if DRY:
+    req("DELETE", f"{API}records/{draft_id}/draft")
+    print("DRY RUN OK: draft exercised then deleted; publish skipped")
+    sys.exit(0)
+
+st, pub = req("POST", f"{API}records/{draft_id}/draft/actions/publish")
+print("publish:", st)
+if st not in (201, 202):
+    print(json.dumps(pub)[:400]); sys.exit(1)
+print("PUBLISHED version DOI:", pub.get("doi"), "| concept:", pub.get("conceptrecid"))
