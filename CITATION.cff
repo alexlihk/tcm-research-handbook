@@ -1,4 +1,5 @@
 cff-version: 1.2.0
+doi: 10.5281/zenodo.25001321
 title: TCM Research Handbook — Computational Approaches to Classical Chinese Medicine
 message: >-
   If you use this handbook, please also cite the companion open preprint
@@ -23,3 +24,4 @@ authors:
 version: v0.1.0-part2
 date-released: "2026-12-09"
 license: CC-BY-4.0
+url: https://github.com/alexlihk/tcm-research-handbook

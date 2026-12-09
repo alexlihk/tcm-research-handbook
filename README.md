@@ -1,4 +1,6 @@
 # TCM Research Handbook — Computational Approaches to Classical Chinese Medicine
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25001321.svg)](https://doi.org/10.5281/zenodo.25001321)
+
 
 > **FMH International Network · International Division, National Food Safety Innovation Center (China)**
 > An open, reproducible methods handbook: how to build verifiable research
