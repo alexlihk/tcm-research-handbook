@@ -103,7 +103,7 @@ When the corpus expanded from 24 to 42 books, the 80%-threshold consensus set na
 
 ## 5.3 The 597-Book Pipeline
 
-The all-library pipeline (v158) is expanding the corpus from 28 books toward 597 books. 547 JSONL files have been processed. The expanded corpus will enable:
+The corpus-wide extraction pipeline (v158) has ingested 597 source books, up from the original 28 (the count is of books ingested, not publications). As of 2026-12-10, 597 of them have been processed, yielding 619,437 structured statements of formula and herb indications (machine-extracted; not verified item by item by hand). The expanded corpus will enable:
 - Higher statistical power for cross-book robustness tests
 - Coverage of schools beyond the Jiangzhe tradition
 - Detection of rare herb pairs currently below the co-occurrence threshold
