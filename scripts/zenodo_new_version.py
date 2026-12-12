@@ -36,14 +36,28 @@ latest_id = str(hits["hits"]["hits"][0]["id"])
 print("latest record:", latest_id)
 
 st, nv = req("POST", f"{API}records/{latest_id}/versions")
-if st != 201: print("new-version failed", st, json.dumps(nv)[:300]); sys.exit(1)
+if st != 201:
+    # an open version draft blocks creation; discard it and retry once
+    st2, dr = req("GET", f"{API}records/{latest_id}/draft")
+    if st2 == 200 and dr.get("id"):
+        print("existing draft", dr["id"], "blocks a new version; deleting it")
+        req("DELETE", f"{API}records/{dr['id']}/draft")
+        st, nv = req("POST", f"{API}records/{latest_id}/versions")
+    if st != 201:
+        print("new-version failed", st, json.dumps(nv)[:300]); sys.exit(1)
 draft_id = nv["id"]
 print("new version draft:", draft_id)
 
-meta = nv.get("metadata", {})
+# The draft response's metadata is a LOSSY serialization (drops resource_type, creator names,
+# relation_type ids). Rebuild the full metadata from the latest PUBLISHED record instead.
+st, latest = req("GET", f"{API}records/{latest_id}")
+if st != 200:
+    print("latest metadata fetch failed", st); sys.exit(1)
+meta = latest.get("metadata", {})
 meta["title"] = re.sub(r"\(v[\d.]+\)\s*$", f"(v{TAG})", meta.get("title", "")) or f"TCM Research Handbook (v{TAG})"
 meta["publication_date"] = datetime.date.today().isoformat()
 meta["dates"] = [{"date": meta["publication_date"], "type": {"id": "issued"}}]
+meta["version"] = TAG
 st, _ = req("PUT", f"{API}records/{draft_id}/draft", body={"metadata": meta})
 print("metadata PUT:", st)
 
