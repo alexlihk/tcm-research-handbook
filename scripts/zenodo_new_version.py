@@ -6,7 +6,7 @@ import datetime, json, os, re, sys, time, urllib.error, urllib.request
 API = "https://zenodo.org/api/"
 TOKEN = os.environ["ZENODO_TOKEN"]
 CONCEPT = os.environ["ZENODO_CONCEPT"]
-TAG = re.sub(r"[^0-9.]", "", os.environ.get("TAG", "")) or datetime.date.today().strftime("%Y.%m%d")
+TAG = os.environ.get("TAG", "").lstrip("v") or datetime.date.today().strftime("%Y.%m%d")
 DRY = os.environ.get("DRY_RUN", "false").lower() == "true"
 
 def req(method, url, body=None, raw=None, ctype="application/json", timeout=180):
@@ -48,16 +48,53 @@ if st != 201:
 draft_id = nv["id"]
 print("new version draft:", draft_id)
 
-# The draft response's metadata is a LOSSY serialization (drops resource_type, creator names,
-# relation_type ids). Rebuild the full metadata from the latest PUBLISHED record instead.
+# The draft response's metadata is a LOSSY serialization (drops resource_type, creators,
+# relation_type ids) and PUT silently drops invalid subfields while returning 200. Rebuild the full
+# metadata from the latest PUBLISHED record and normalize to the CURRENT input schema (2026-12-12
+# platform update): person_or_org requires type + structured family_name/given_names ("name" string
+# fails publish validation); publisher is required for DOI registration.
 st, latest = req("GET", f"{API}records/{latest_id}")
 if st != 200:
     print("latest metadata fetch failed", st); sys.exit(1)
-meta = latest.get("metadata", {})
-meta["title"] = re.sub(r"\(v[\d.]+\)\s*$", f"(v{TAG})", meta.get("title", "")) or f"TCM Research Handbook (v{TAG})"
-meta["publication_date"] = datetime.date.today().isoformat()
-meta["dates"] = [{"date": meta["publication_date"], "type": {"id": "issued"}}]
-meta["version"] = TAG
+pm = latest.get("metadata", {})
+def split_name(n):
+    if ", " in n:
+        fam, giv = n.split(", ", 1); return fam, giv
+    parts = n.rsplit(" ", 1); return parts if len(parts) == 2 else (n, "")
+creators = []
+for c in pm.get("creators", []):
+    po = c.get("person_or_org", {}) or {}
+    nm = po.get("name") or c.get("name", "")
+    fam, giv = split_name(nm)
+    # dual-key is REQUIRED: structured-only input passes publish validation but names get stripped
+    # at publish (2026-12-12 platform behavior); name+family+given survives.
+    po2 = {"name": nm, "family_name": fam, "given_names": giv, "type": "personal"}
+    if po.get("orcid") or c.get("orcid"):
+        po2["orcid"] = po.get("orcid") or c.get("orcid")
+    item = {"person_or_org": po2}
+    affs = c.get("affiliations") or ([{"name": c["affiliation"]}] if c.get("affiliation") else [])
+    if affs:
+        item["affiliations"] = affs
+    creators.append(item)
+rel = pm.get("related_identifiers", [])
+if rel and "relation_type" not in rel[0] and "relation" in rel[0]:
+    rel = [dict(identifier=r["identifier"], scheme=r.get("scheme"),
+                relation_type={"id": (r.get("relation") or r.get("relation_type", {}).get("id", "references")).lower()})
+           for r in rel]
+meta = {
+    "title": re.sub(r"\s*\((v[^)]*)\)\s*$", "", pm.get("title", "")) + f" (v{TAG})",
+    "publication_date": datetime.date.today().isoformat(),
+    "dates": [{"date": datetime.date.today().isoformat(), "type": {"id": "issued"}}],
+    "version": TAG,
+    "resource_type": {"id": (pm.get("resource_type") or {}).get("id", "publication-book")},
+    "publisher": pm.get("publisher", "National Food Safety Innovation Center (China) · International Division"),
+    "creators": creators,
+    "related_identifiers": rel,
+    "description": pm.get("description", ""),
+    "access_right": pm.get("access_right", "open"),
+    "license": pm.get("license", {"id": "cc-by-4.0"}),
+    "language": pm.get("language", "eng"),
+}
 st, _ = req("PUT", f"{API}records/{draft_id}/draft", body={"metadata": meta})
 print("metadata PUT:", st)
 
