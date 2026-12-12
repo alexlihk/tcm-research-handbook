@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.1.0-part2.1 (2026-12-12)
+
+- Updated: corpus count in Chapter 6 (S5.3) - 597/597 source books processed, 619,440 structured statements as of 2026-12-12 (after gap-fill round 2; previously 619,437 as of 2026-12-10). Machine-extracted; not verified item by item.
+
 ## v0.1.0-part2 (2026-12-09)
 
 - Added: Chapters 7–12 draft (02) — falsification ledger (73 entries), zero-model calibration, statistical hardening.
